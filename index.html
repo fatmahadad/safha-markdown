@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة</title>
+<style>
+  :root { --bg:#0c1118; --panel:#131b26; --line:#22303f; --ink:#e9eef6; --dim:#8ea0b6; --accent:#f59e0b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI", Tahoma, sans-serif; display:flex; flex-direction:column; height:100vh; }
+  header { display:flex; align-items:center; justify-content:space-between; padding:16px 24px; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-size:20px; }
+  .meta { color:var(--dim); font-size:13px; margin-top:4px; }
+  .meta b { color:var(--ink); }
+  .tools { display:flex; gap:8px; align-items:center; }
+  button { padding:9px 16px; border-radius:9px; border:1px solid var(--line); background:#182231; color:var(--ink); cursor:pointer; font-size:14px; }
+  button:hover { border-color:var(--accent); color:var(--accent); }
+  main { flex:1; display:grid; grid-template-columns:1fr 1fr; min-height:0; }
+  .pane { display:flex; flex-direction:column; min-height:0; }
+  .pane + .pane { border-inline-start:1px solid var(--line); }
+  .pane h2 { margin:0; padding:10px 18px; font-size:12px; letter-spacing:1px; color:var(--dim); border-bottom:1px solid var(--line); font-weight:600; }
+  textarea { flex:1; width:100%; resize:none; border:0; outline:0; padding:18px; background:var(--panel); color:var(--ink); font-family:"Cascadia Mono", Consolas, monospace; font-size:14px; line-height:1.8; }
+  #preview { flex:1; overflow:auto; padding:22px 26px; background:#0f1620; line-height:1.9; font-size:15px; }
+  #preview h1 { font-size:26px; margin:0 0 12px; }
+  #preview h2 { font-size:21px; margin:22px 0 10px; color:var(--accent); border:0; padding:0; letter-spacing:0; }
+  #preview h3 { font-size:17px; margin:18px 0 8px; }
+  #preview p { margin:0 0 12px; color:#d6e0ee; }
+  #preview ul, #preview ol { margin:0 0 14px; padding-inline-start:22px; }
+  #preview li { margin:4px 0; }
+  #preview code { background:#1b2634; padding:2px 6px; border-radius:5px; font-size:13px; }
+  #preview pre { background:#1b2634; padding:14px; border-radius:10px; overflow:auto; }
+  #preview pre code { background:none; padding:0; }
+  #preview blockquote { margin:0 0 14px; padding:8px 14px; border-inline-start:3px solid var(--accent); color:var(--dim); background:#121a24; }
+  #preview a { color:#7dd3fc; }
+  #preview hr { border:0; border-top:1px solid var(--line); margin:18px 0; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>صفحة</h1>
+    <div class="meta" id="meta">كلمات: <b>0</b> · حروف: <b>0</b></div>
+  </div>
+  <div class="tools">
+    <button id="sample">مثال</button>
+    <button id="clear">تفريغ</button>
+    <button id="copy">نسخ HTML</button>
+  </div>
+</header>
+<main>
+  <section class="pane">
+    <h2>المحرر</h2>
+    <textarea id="editor" spellcheck="false"></textarea>
+  </section>
+  <section class="pane">
+    <h2>المعاينة</h2>
+    <div id="preview"></div>
+  </section>
+</main>
+<script src="lib/safha.js"></script>
+<script>
+  const sample = [
+    '# دفتر ملاحظات',
+    '',
+    'صفحة محرر **ماركداون** بمعاينة على طول: اكتبي في الشمال وشوفي النتيجة على اليمين.',
+    '',
+    '## اللي بيفهمه',
+    '',
+    '- عناوين بثلاث مستويات',
+    '- قوائم مرقمة وعادية',
+    '- **عريض** و *مائل* و `كود صغير`',
+    '',
+    '1. اكتبي الملاحظة',
+    '2. شوفي المعاينة',
+    '3. انسخي الـ HTML لو حبيتي',
+    '',
+    '> ملاحظة صغيرة تحت السطر.',
+    '',
+    '[رابط للتجربة](https://example.com)',
+    '',
+    '```',
+    'const total = 2 + 2;',
+    '```',
+    ''
+  ].join('\n');
+
+  const editor = document.getElementById('editor');
+  const preview = document.getElementById('preview');
+  const meta = document.getElementById('meta');
+
+  function render() {
+    const text = editor.value;
+    preview.innerHTML = safha.parse(text);
+    meta.innerHTML = 'كلمات: <b>' + safha.countWords(text) + '</b> · حروف: <b>' + text.length + '</b>';
+  }
+
+  editor.value = sample;
+  editor.addEventListener('input', render);
+  document.getElementById('sample').onclick = () => { editor.value = sample; render(); };
+  document.getElementById('clear').onclick = () => { editor.value = ''; render(); editor.focus(); };
+  document.getElementById('copy').onclick = async () => {
+    const button = document.getElementById('copy');
+    try {
+      await navigator.clipboard.writeText(safha.parse(editor.value));
+      button.textContent = 'اتنسخ';
+      setTimeout(() => { button.textContent = 'نسخ HTML'; }, 1400);
+    } catch (error) {
+      button.textContent = 'مش متاح';
+      setTimeout(() => { button.textContent = 'نسخ HTML'; }, 1400);
+    }
+  };
+  render();
+</script>
+</body>
+</html>
