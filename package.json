@@ -1,0 +1,11 @@
+{
+  "name": "safha-markdown",
+  "version": "1.0.0",
+  "description": "A desktop markdown editor with a live preview.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
