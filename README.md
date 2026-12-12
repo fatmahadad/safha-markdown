@@ -1,5 +1,7 @@
 # Safha — صفحة
 
+![safha-markdown screenshot](screenshot.png)
+
 A desktop markdown editor: write on one side, see the rendered page on the other, with word count and an HTML copy button.
 
 - **Tech:** HTML, CSS, JavaScript, Electron
